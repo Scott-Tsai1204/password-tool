@@ -220,7 +220,7 @@ footer .ver { font-size: 14px; font-weight: 600; color: var(--text); margin-bott
     <div class="field">
       <label for="convIn">貼上整份明碼資料</label>
       <textarea id="convIn" spellcheck="false" style="min-height:180px" placeholder="[Gmail]&#10;id: QQQ@gmail.com&#10;pw: 1234567&#10;memo: 主要信箱&#10;&#10;[台灣銀行]&#10;id: scott123&#10;pw: abc888&#10;pw-atm: 9999"></textarea>
-      <p class="hint"><b>pw</b> 和 <b>pw-</b> 開頭的欄位會自動加密；id、memo 維持原樣；已經是 ENC[...] 的欄位會跳過。</p>
+      <p class="hint"><b>pw</b>、<b>pw-</b> 開頭和 <b>ssl</b> 欄位會自動加密；id、memo 維持原樣；已經是 ENC[...] 的欄位會跳過。</p>
     </div>
     <div class="actions">
       <button type="button" class="primary" id="btnConv">轉換</button>
@@ -240,7 +240,7 @@ footer .ver { font-size: 14px; font-weight: 600; color: var(--text); margin-bott
   </section>
 
   <footer>
-    <div class="ver">工具版本 v1.3（2026-10-18）</div>
+    <div class="ver">工具版本 v1.4（2026-12-06）</div>
     <div>加密方式：PBKDF2-SHA256 60 萬次 · AES-256-GCM（資料格式 ENC v1）</div>
   </footer>
 </main>
@@ -395,8 +395,8 @@ footer .ver { font-size: 14px; font-weight: 600; color: var(--text); margin-bott
   const HEADER_RE = /^\s*\[(.+)\]\s*$/;
   const FIELD_RE = /^(\s*)([A-Za-z][\w-]*)\s*[:：]\s*(.*?)\s*$/;
   const FULL_TOKEN_RE = /^ENC\[v1:([A-Za-z0-9+/=]+)\]$/;
-  const isSecretField = (name) => /^pw(-.+)?$/i.test(name);
-  const isKnownField = (name) => /^(id|memo|pw(-.+)?)$/i.test(name);
+  const isSecretField = (name) => /^(pw(-.+)?|ssl)$/i.test(name);
+  const isKnownField = (name) => /^(id|memo|ssl|pw(-.+)?)$/i.test(name);
 
   // 解密
   $('btnDec').addEventListener('click', async () => {
@@ -579,7 +579,7 @@ footer .ver { font-size: 14px; font-weight: 600; color: var(--text); margin-bott
       const [, indent, name, value] = f;
       if (entry === null) report.push({ kind: 'warn', text: `第 ${no} 行：「${name}」前面沒有 [名稱]。` });
       if (!isKnownField(name)) {
-        report.push({ kind: 'err', text: `第 ${no} 行：欄位「${name}」不是 id、pw、pw-xxx、memo。如果它是密碼，請改名成 pw-xxx；如果是備註，請改成 memo。` });
+        report.push({ kind: 'err', text: `第 ${no} 行：欄位「${name}」不是 id、pw、pw-xxx、ssl、memo。如果它是密碼，請改名成 pw-xxx；如果是備註，請改成 memo。` });
         return;
       }
       if (!isSecretField(name)) return;
@@ -594,7 +594,7 @@ footer .ver { font-size: 14px; font-weight: 600; color: var(--text); margin-bott
 
     if (!todo.length && !existing.length) {
       showReport(report);
-      return setMsg(msg, '找不到 pw 或 pw- 開頭的欄位，沒有東西可以加密。', 'err');
+      return setMsg(msg, '找不到 pw、pw- 開頭或 ssl 欄位，沒有東西可以加密。', 'err');
     }
 
     const btn = $('btnConv');
